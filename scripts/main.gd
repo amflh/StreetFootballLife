@@ -70,8 +70,8 @@ func _build_city() -> void:
 	for x in [-1, 1]:
 		for z in [-1, 1]:
 			for i in range(3):
-				var px := x * (19.0 + float(i) * 17.0)
-				var pz := z * (19.0 + float((i + 1) % 3) * 17.0)
+				var px: float = float(x) * (19.0 + float(i) * 17.0)
+				var pz: float = float(z) * (19.0 + float((i + 1) % 3) * 17.0)
 				var height := randf_range(9.0, 17.0)
 				var width := randf_range(10.0, 14.0)
 				var depth := randf_range(10.0, 14.0)
