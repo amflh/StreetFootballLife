@@ -12,6 +12,7 @@ var score := 0
 
 func _ready() -> void:
 	randomize()
+	_build_lighting()
 	_build_city()
 	_build_pitch()
 	_build_player()
@@ -48,6 +49,30 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.12:
 		var look_target := player.global_position + direction
 		player.look_at(Vector3(look_target.x, player.global_position.y, look_target.z), Vector3.UP)
+
+func _build_lighting() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.18, 0.34, 0.52)
+	sky_material.sky_horizon_color = Color(0.68, 0.78, 0.84)
+	sky_material.ground_bottom_color = Color(0.12, 0.15, 0.13)
+	sky_material.ground_horizon_color = Color(0.42, 0.48, 0.43)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.68, 0.72, 0.78)
+	environment.ambient_light_energy = 0.65
+	world.environment = environment
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	sun.light_color = Color(1.0, 0.94, 0.82)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	add_child(sun)
 
 func _build_city() -> void:
 	var ground_mat := _material(Color(0.16, 0.18, 0.19))
