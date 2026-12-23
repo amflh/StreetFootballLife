@@ -135,30 +135,84 @@ func _build_pitch() -> void:
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 1.1, -8)
+	player.position = Vector3(0, 1.1, -10.5)
 	add_child(player)
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.42
+	capsule.radius = 0.34
 	capsule.height = 1.8
 	collision.shape = capsule
 	player.add_child(collision)
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.42
-	mesh.height = 1.8
-	body.mesh = mesh
-	body.position.y = 0.9
-	body.material_override = _material(Color(0.88, 0.89, 0.9))
-	player.add_child(body)
-	var head := MeshInstance3D.new()
+
+	# A readable, simple low-poly footballer rather than a single capsule.
+	var skin := _material(Color(0.69, 0.46, 0.32))
+	var shirt := _material(Color(0.88, 0.89, 0.91))
+	var shorts := _material(Color(0.12, 0.14, 0.17))
+	var socks := _material(Color(0.88, 0.89, 0.91))
+	var shoes := _material(Color(0.08, 0.09, 0.1))
+	var hair := _material(Color(0.12, 0.09, 0.07))
+
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.34
+	torso_mesh.height = 1.02
+	torso.mesh = torso_mesh
+	torso.position.y = 1.12
+	torso.material_override = shirt
+	player.add_child(torso)
+
+	var shorts_mesh := BoxMesh.new()
+	shorts_mesh.size = Vector3(0.62, 0.36, 0.38)
+	_add_player_part(shorts_mesh, Vector3(0, 0.55, 0), shorts)
+
 	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.23
-	head_mesh.height = 0.46
-	head.mesh = head_mesh
-	head.position.y = 1.95
-	head.material_override = _material(Color(0.72, 0.52, 0.38))
-	player.add_child(head)
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	_add_player_part(head_mesh, Vector3(0, 1.88, 0), skin)
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.225
+	hair_mesh.height = 0.20
+	_add_player_part(hair_mesh, Vector3(0, 2.02, 0), hair)
+
+	var arm_mesh := CapsuleMesh.new()
+	arm_mesh.radius = 0.105
+	arm_mesh.height = 0.72
+	var left_arm := MeshInstance3D.new()
+	left_arm.mesh = arm_mesh
+	left_arm.position = Vector3(-0.43, 1.13, 0)
+	left_arm.rotation.z = -0.12
+	left_arm.material_override = shirt
+	player.add_child(left_arm)
+	var right_arm := MeshInstance3D.new()
+	right_arm.mesh = arm_mesh
+	right_arm.position = Vector3(0.43, 1.13, 0)
+	right_arm.rotation.z = 0.12
+	right_arm.material_override = shirt
+	player.add_child(right_arm)
+
+	var leg_mesh := CapsuleMesh.new()
+	leg_mesh.radius = 0.13
+	leg_mesh.height = 0.72
+	for side in [-1, 1]:
+		var leg := MeshInstance3D.new()
+		leg.mesh = leg_mesh
+		leg.position = Vector3(float(side) * 0.18, 0.19, 0)
+		leg.material_override = socks
+		player.add_child(leg)
+		var shoe_mesh := BoxMesh.new()
+		shoe_mesh.size = Vector3(0.22, 0.12, 0.36)
+		var shoe := MeshInstance3D.new()
+		shoe.mesh = shoe_mesh
+		shoe.position = Vector3(float(side) * 0.18, -0.10, -0.07)
+		shoe.material_override = shoes
+		player.add_child(shoe)
+
+func _add_player_part(mesh: Mesh, pos: Vector3, mat: Material) -> void:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = pos
+	part.material_override = mat
+	player.add_child(part)
 
 func _build_ball() -> void:
 	ball = RigidBody3D.new()
