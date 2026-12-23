@@ -13,10 +13,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare export directory
-        run: mkdir -p build
+
+      - name: Install Java and Android export templates
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y openjdk-17-jdk unzip wget
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          cp /tmp/godot-templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          EOF
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+
+      - name: Prepare project
+        run: |
+          mkdir -p build
+          godot --headless --editor --path . --quit
+
       - name: Export Android APK
-        run: godot --headless --verbose --export-debug "Android" build/StreetFootballLife.apk
+        run: godot --headless --path . --export-debug "Android" build/StreetFootballLife.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
